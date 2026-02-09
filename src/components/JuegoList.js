@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+﻿import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { juegoService } from "../services/api";
 import { useAuth } from "../context/AuthContext";
@@ -39,6 +39,9 @@ const JuegoList = () => {
       const data = await juegoService.getAll();
 
       let juegosFiltrados = data;
+	console.log('Tipo filtro:', tipoFiltro);
+	console.log('Total juegos:', data.length);
+	console.log('Juegos filtrados:', juegosFiltrados.length);
       if (tipoFiltro === "activos") {
         juegosFiltrados = data.filter((j) => j.estado === 1);
       } else if (tipoFiltro === "inactivos") {
@@ -131,7 +134,7 @@ const JuegoList = () => {
   const handleDelete = async (id, titulo) => {
     if (
       window.confirm(
-        `¿Estás seguro de eliminar "${titulo}"? Esta acción no se puede deshacer.`,
+        `¿Estás seguro de eliminar ""? Esta acción no se puede deshacer.`,
       )
     ) {
       try {
@@ -215,19 +218,19 @@ const JuegoList = () => {
           <div className="filter-buttons">
             <button
               onClick={() => setFiltro("activos")}
-              className={`btn btn-filter ${filtro === "activos" ? "active" : ""}`}
+              className={`btn btn-filter `}
             >
               ✅ Activos
             </button>
             <button
               onClick={() => setFiltro("inactivos")}
-              className={`btn btn-filter ${filtro === "inactivos" ? "active" : ""}`}
+              className={`btn btn-filter `}
             >
               ❌ Inactivos
             </button>
             <button
               onClick={() => setFiltro("todos")}
-              className={`btn btn-filter ${filtro === "todos" ? "active" : ""}`}
+              className={`btn btn-filter `}
             >
               📋 Todos
             </button>
@@ -340,14 +343,10 @@ const JuegoList = () => {
                   <td>
                     {juego.imagen ? (
                       <img
-                        src={`http://localhost:8000/static/uploads/${juego.imagen}`}
+                        src={juego.imagen}
                         alt={juego.titulo}
                         className="juego-thumbnail"
-                        onClick={() =>
-                          abrirImagenModal(
-                            `http://localhost:8000/static/uploads/${juego.imagen}`,
-                          )
-                        }
+                        onClick={() => abrirImagenModal(juego.imagen)}
                         title="Clic para ampliar"
                       />
                     ) : (
@@ -359,13 +358,13 @@ const JuegoList = () => {
                   <td className="titulo">{juego.titulo}</td>
                   <td>{juego.plataforma}</td>
                   <td>{juego.genero || "-"}</td>
-                  <td className="precio">{juego.precio.toFixed(2)}€</td>
+                  <td className="precio">{parseFloat(juego.precio).toFixed(2)}€</td>
                   <td className={juego.stock < 10 ? "stock-bajo" : ""}>
                     {juego.stock}
                   </td>
                   <td>
                     <span
-                      className={`badge ${juego.estado === 1 ? "badge-activo" : "badge-inactivo"}`}
+                      className={`badge `}
                     >
                       {juego.estado === 1 ? "Activo" : "Inactivo"}
                     </span>
@@ -380,7 +379,7 @@ const JuegoList = () => {
                     </button>
                     <button
                       onClick={() => handleToggleEstado(juego.id)}
-                      className={`btn btn-small ${juego.estado === 1 ? "btn-warning" : "btn-success"}`}
+                      className={`btn btn-small `}
                       title={juego.estado === 1 ? "Desactivar" : "Activar"}
                     >
                       {juego.estado === 1 ? "🔴" : "🟢"}
@@ -413,7 +412,7 @@ const JuegoList = () => {
                   <button
                     key={index + 1}
                     onClick={() => setPaginaActual(index + 1)}
-                    className={`btn btn-small btn-pagination ${paginaActual === index + 1 ? "active" : ""}`}
+                    className={`btn btn-small btn-pagination `}
                   >
                     {index + 1}
                   </button>
@@ -440,7 +439,7 @@ const JuegoList = () => {
           {Math.min(indiceUltimo, juegosOrdenados.length)} de{" "}
           {juegosOrdenados.length} juegos
           {juegos.length !== juegosOrdenados.length &&
-            ` (filtrados de ${juegos.length} totales)`}
+            ` (filtrados de  totales)`}
         </p>
       </div>
 

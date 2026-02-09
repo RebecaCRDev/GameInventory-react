@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+﻿import React, { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { juegoService } from "../services/api";
 import "../styles/JuegoForm.css";
@@ -24,16 +24,22 @@ const JuegoForm = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
+  console.log('📋 Debug - ID:', id, 'isEditing:', isEditing);
+
   useEffect(() => {
+    console.log('🔄 useEffect ejecutado - ID:', id, 'isEditing:', isEditing);
     if (isEditing) {
       cargarJuego();
     }
-  }, [id]);
+  }, [id, isEditing]);
 
   const cargarJuego = async () => {
+    console.log('🔍 Cargando juego con ID:', id);
     try {
       setLoading(true);
       const data = await juegoService.getById(id);
+      console.log('✅ Datos recibidos:', data);
+      
       setFormData({
         codigo: data.codigo || "",
         titulo: data.titulo,
@@ -45,16 +51,15 @@ const JuegoForm = () => {
         imagen: null,
       });
 
-      // Mostrar imagen actual si existe
       if (data.imagen) {
         setImagenActual(data.imagen);
-        setImagenPreview(`http://localhost:8000/static/uploads/${data.imagen}`);
+        setImagenPreview(data.imagen);
       }
 
       setError(null);
     } catch (err) {
       setError("Error al cargar el juego");
-      console.error(err);
+      console.error('❌ Error:', err);
     } finally {
       setLoading(false);
     }
@@ -71,13 +76,11 @@ const JuegoForm = () => {
   const handleImageChange = (e) => {
     const file = e.target.files[0];
     if (file) {
-      // Validar tipo de archivo
       if (!file.type.startsWith("image/")) {
         setError("Por favor selecciona un archivo de imagen válido");
         return;
       }
 
-      // Validar tamaño (max 5MB)
       if (file.size > 5 * 1024 * 1024) {
         setError("La imagen no debe superar los 5MB");
         return;
@@ -88,7 +91,6 @@ const JuegoForm = () => {
         imagen: file,
       }));
 
-      // Crear preview
       const reader = new FileReader();
       reader.onloadend = () => {
         setImagenPreview(reader.result);
@@ -103,11 +105,7 @@ const JuegoForm = () => {
       ...prev,
       imagen: null,
     }));
-    setImagenPreview(
-      imagenActual
-        ? `http://localhost:8000/static/uploads/${imagenActual}`
-        : null,
-    );
+    setImagenPreview(imagenActual || null);
     document.getElementById("imagen").value = "";
   };
 
@@ -176,7 +174,6 @@ const JuegoForm = () => {
         )}
 
         <form onSubmit={handleSubmit}>
-          {/* Preview de imagen */}
           {imagenPreview && (
             <div className="image-preview-container">
               <img

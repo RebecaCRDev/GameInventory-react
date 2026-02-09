@@ -1,7 +1,9 @@
-import React, { createContext, useState, useContext, useEffect } from "react";
+﻿import React, { createContext, useState, useContext, useEffect } from "react";
 import axios from "axios";
 
 const AuthContext = createContext(null);
+
+const API_BASE_URL = "https://gameinventory-api.onrender.com/api";
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
@@ -9,22 +11,22 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Verificar token al cargar la aplicación
     if (token) {
       verifyToken();
     } else {
       setLoading(false);
     }
-  }, []);
+  }, [token]);
 
   const verifyToken = async () => {
     try {
-      const response = await axios.get(
-        `http://localhost:8000/api/auth/verify?token=${token}`,
-      );
-      setUser(response.data.user);
+      const response = await axios.get(`${API_BASE_URL}/auth/me`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      setUser(response.data);
     } catch (error) {
-      // Token inválido, limpiar
       logout();
     } finally {
       setLoading(false);
@@ -33,44 +35,32 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (email, password) => {
     try {
-      const response = await axios.post(
-        "http://localhost:8000/api/auth/login",
-        {
-          email,
-          password,
+      const formData = new FormData();
+      formData.append("username", email);
+      formData.append("password", password);
+
+      const response = await axios.post(`${API_BASE_URL}/auth/login`, formData, {
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
         },
-      );
+      });
 
-      const { access_token, user } = response.data;
-
+      const { access_token } = response.data;
       localStorage.setItem("token", access_token);
       setToken(access_token);
-      setUser(user);
 
+      const userResponse = await axios.get(`${API_BASE_URL}/auth/me`, {
+        headers: {
+          Authorization: `Bearer ${access_token}`,
+        },
+      });
+      
+      setUser(userResponse.data);
       return { success: true };
     } catch (error) {
       return {
         success: false,
-        error: error.response?.data?.error || "Error al iniciar sesión",
-      };
-    }
-  };
-
-  const registro = async (nombre, email, password) => {
-    try {
-      await axios.post("http://localhost:8000/api/auth/registro", {
-        nombre,
-        email,
-        password,
-        rol: "usuario",
-      });
-
-      // Después de registrar, hacer login automáticamente
-      return await login(email, password);
-    } catch (error) {
-      return {
-        success: false,
-        error: error.response?.data?.error || "Error al registrar usuario",
+        error: error.response?.data?.detail || "Error al iniciar sesión",
       };
     }
   };
@@ -86,7 +76,6 @@ export const AuthProvider = ({ children }) => {
     token,
     loading,
     login,
-    registro,
     logout,
     isAuthenticated: !!user,
     isAdmin: user?.rol === "admin",
